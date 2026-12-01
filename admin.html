@@ -65,6 +65,26 @@
   .detail a { color:var(--green); font-weight:600; }
 
   .more { width:100%; margin-top:4px; }
+
+  /* Excel-like grid */
+  .views { display:inline-flex; background:#e5e7eb; border-radius:10px; padding:3px; }
+  .views button { background:none; padding:6px 12px; min-height:34px; color:var(--ink); border-radius:8px; }
+  .views button.on { background:#fff; color:var(--green); box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .count .right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .gridwrap { background:#fff; border:1px solid #cfd6df; border-radius:8px; overflow:auto; max-height:72vh; -webkit-overflow-scrolling:touch; }
+  table.grid { border-collapse:separate; border-spacing:0; width:100%; font-size:.85rem; }
+  table.grid th, table.grid td { padding:7px 10px; border-right:1px solid #e3e8ef; border-bottom:1px solid #e3e8ef; white-space:nowrap; text-align:left; }
+  table.grid th { position:sticky; top:0; z-index:3; background:#e8f3ea; color:#14532d; font-weight:700; cursor:pointer; user-select:none; border-bottom:2px solid #9bc9a5; }
+  table.grid th.rn, table.grid td.rn { position:sticky; left:0; z-index:2; width:44px; min-width:44px; text-align:center; background:#f3f4f6; color:var(--muted); cursor:default; }
+  table.grid th.rn { z-index:4; background:#dcefe0; }
+  table.grid td.nm { position:sticky; left:44px; z-index:1; background:inherit; font-weight:600; }
+  table.grid th.nm { left:44px; z-index:4; }
+  table.grid tbody tr:nth-child(even) td:not(.rn) { background:#f9fafb; }
+  table.grid tbody tr:hover td:not(.rn) { background:#fff4e6; }
+  table.grid tbody tr.dup td:not(.rn) { background:#fffbeb; }
+  table.grid td.addr { max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+  table.grid .st-rep { color:var(--err); font-weight:700; }
+  table.grid .st-org { color:var(--warn); font-weight:700; }
   .empty { text-align:center; color:var(--muted); padding:30px 10px; }
 
   /* date-wise */
@@ -144,7 +164,13 @@
           </select></div>
         <button class="secondary wide" id="clear" type="button">Clear filters</button>
       </div>
-      <div class="count"><span id="shown"></span><button id="csv" type="button">Download CSV</button></div>
+      <div class="count"><span id="shown"></span>
+        <span class="right">
+          <span class="views"><button id="vGrid" type="button">Grid</button><button id="vCards" type="button">Cards</button></span>
+          <button id="csv" type="button">Download CSV</button>
+        </span>
+      </div>
+      <div id="gridWrap" class="gridwrap" hidden></div>
       <div id="list"></div>
       <button class="secondary more" id="more" hidden>Load more</button>
     </div>
@@ -274,11 +300,52 @@
     $("sDup").textContent = rep;
   }
 
+  var view = window.innerWidth >= 700 ? "grid" : "cards";
+  var sortKey = "t", sortDir = -1;
+  var COLS = [
+    ["t", "Date"], ["name", "Name", "nm"], ["age", "Age"], ["gender", "Gender"], ["mobile", "Mobile"],
+    ["aadhar", "Aadhar"], ["email", "Email"], ["position", "Position"], ["address", "Address"], ["status", "Status"]
+  ];
+  function statusOf(r) { return r.repeat ? "Repeat" : (r.dupA || r.dupM ? "Original" : ""); }
+  function sortVal(r, k) {
+    if (k === "t") return r.t.getTime();
+    if (k === "age") return Number(r.age) || 0;
+    if (k === "status") return r.repeat ? 2 : (r.dupA || r.dupM ? 1 : 0);
+    return String(r[k] || "").toLowerCase();
+  }
+  function sorted(f) {
+    return f.sort(function (a, b) {
+      var x = sortVal(a, sortKey), y = sortVal(b, sortKey), c = x < y ? -1 : x > y ? 1 : 0;
+      return (c * sortDir) || (b.t - a.t) || (b.i - a.i);
+    });
+  }
+
+  function gridHtml(list) {
+    var head = '<th class="rn">#</th>' + COLS.map(function (c) {
+      return '<th data-k="' + c[0] + '"' + (c[2] ? ' class="' + c[2] + '"' : "") + ">" + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</th>";
+    }).join("");
+    var body = list.map(function (r, n) {
+      var st = statusOf(r);
+      return '<tr class="' + ((r.dupA || r.dupM) ? "dup" : "") + '"><td class="rn">' + (n + 1) + "</td>" +
+        "<td>" + fmtDate(r.t) + " " + fmtTime(r.t) + '</td><td class="nm">' + esc(r.name) + "</td><td>" + esc(r.age) + "</td><td>" + esc(r.gender) + "</td>" +
+        "<td>" + esc(r.mobile) + "</td><td>" + esc(fmtAadhar(r.aadhar)) + "</td><td>" + esc(r.email) + "</td><td>" + esc(r.position) + "</td>" +
+        '<td class="addr" title="' + esc(r.address) + '">' + esc(r.address) + "</td>" +
+        "<td>" + (st ? '<span class="' + (st === "Repeat" ? "st-rep" : "st-org") + '">' + st + "</span>" : "") + "</td></tr>";
+    }).join("");
+    return '<table class="grid"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+  }
+
   function renderList() {
-    var f = filtered(false).sort(function (a, b) { return b.t - a.t || b.i - a.i; });
-    $("shown").textContent = "Showing " + Math.min(shownCount, f.length) + " of " + f.length + " (total " + rows.length + ")";
-    $("list").innerHTML = f.length ? f.slice(0, shownCount).map(card).join("") : '<div class="empty">No records found.</div>';
-    $("more").hidden = f.length <= shownCount;
+    var grid = view === "grid";
+    $("vGrid").className = grid ? "on" : ""; $("vCards").className = grid ? "" : "on";
+    $("gridWrap").hidden = !grid; $("list").hidden = grid;
+    var f = sorted(filtered(false));
+    var limit = grid ? shownCount * 8 : shownCount;
+    $("shown").textContent = "Showing " + Math.min(limit, f.length) + " of " + f.length + " (total " + rows.length + ")";
+    var part = f.slice(0, limit);
+    if (grid) $("gridWrap").innerHTML = f.length ? gridHtml(part) : '<div class="empty">No records found.</div>';
+    else $("list").innerHTML = f.length ? part.map(card).join("") : '<div class="empty">No records found.</div>';
+    $("more").hidden = f.length <= limit;
   }
 
   function card(r) {
@@ -320,6 +387,14 @@
   $("ftoggle").addEventListener("click", function () { $("filters").hidden = !$("filters").hidden; });
   $("clear").addEventListener("click", function () { ["q", "from", "to", "fGender", "fPos"].forEach(function (id) { $(id).value = ""; }); $("fDup").value = "all"; resetAndRender(); });
   $("more").addEventListener("click", function () { shownCount += PAGE; renderList(); });
+  $("vGrid").addEventListener("click", function () { view = "grid"; renderList(); });
+  $("vCards").addEventListener("click", function () { view = "cards"; renderList(); });
+  $("gridWrap").addEventListener("click", function (e) {
+    var th = e.target.closest("th[data-k]"); if (!th) return;
+    var k = th.getAttribute("data-k");
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === "t" ? -1 : 1; }
+    renderList();
+  });
 
   $("list").addEventListener("click", function (e) {
     if (e.target.closest("a")) return;

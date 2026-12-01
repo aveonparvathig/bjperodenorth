@@ -78,7 +78,7 @@
     <div class="row">
       <div class="field">
         <label class="req" for="age"><span class="en">Age</span><span class="ta">வயது</span></label>
-        <input id="age" name="age" type="number" min="18" max="120" inputmode="numeric" required>
+        <input id="age" name="age" type="number" min="1" inputmode="numeric" required>
         <div class="err" data-for="age"></div>
       </div>
       <div class="field">
@@ -171,7 +171,7 @@
   // ---------- validation ----------
   var M = {
     name:    bi("Enter your name", "பெயரை உள்ளிடவும்"),
-    age:     bi("Age must be 18–120", "வயது 18–120 ஆக இருக்க வேண்டும்"),
+    age:     bi("Enter your age", "வயதை உள்ளிடவும்"),
     gender:  bi("Select gender", "பாலினத்தைத் தேர்வு செய்க"),
     address: bi("Enter your address", "முகவரியை உள்ளிடவும்"),
     aadhar:  bi("Enter 12 digits", "12 இலக்கங்கள் தேவை"),
@@ -180,7 +180,7 @@
   };
   var rules = {
     name:     function (v) { return v.trim().length >= 2 ? "" : M.name; },
-    age:      function (v) { var n = +v; return (n >= 18 && n <= 120) ? "" : M.age; },
+    age:      function (v) { return Number(v) >= 1 ? "" : M.age; },
     gender:   function (v) { return v ? "" : M.gender; },
     address:  function (v) { return v.trim().length >= 5 ? "" : M.address; },
     aadhar:   function (v) { return /^\d{12}$/.test(v.replace(/\s/g, "")) ? "" : M.aadhar; },

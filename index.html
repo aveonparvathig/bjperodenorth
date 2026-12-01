@@ -2,106 +2,135 @@
 <html lang="ta">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BJP Erode North District - Member Entry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;800&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root { --saffron:#f26f21; --green:#138808; --ink:#1f2937; --muted:#6b7280; --bg:#fff7f0; --card:#fff; --line:#e5e7eb; --err:#b91c1c; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI","Nirmala UI",Latha,system-ui,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:linear-gradient(90deg,var(--saffron),#ff9a4d); color:#fff; padding:20px 16px; text-align:center; border-bottom:4px solid var(--green); }
-  header h1 { margin:0; font-size:1.5rem; }
-  header p { margin:4px 0 0; opacity:.95; }
-  main { max-width:760px; margin:20px auto; padding:0 16px 40px; }
-  form { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  :root { --saffron:#f26f21; --saffron-d:#c2410c; --green:#138808; --ink:#1f2937; --muted:#6b7280; --bg:#fff4ea; --card:#fff; --line:#e5e7eb; --err:#b91c1c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Poppins","Noto Sans Tamil","Nirmala UI",Latha,system-ui,sans-serif; color:var(--ink);
+         background:radial-gradient(circle at top, #ffe3cc 0, var(--bg) 280px); min-height:100vh; }
+
+  /* language switching */
+  body[data-lang="en"] .ta { display:none; }
+  body[data-lang="ta"] .en { display:none; }
+  body[data-lang="both"] .en + .ta::before { content:" / "; }
+
+  /* header */
+  header { position:relative; background:linear-gradient(135deg,#f26f21 0%,#ff8f3f 60%,#ffb066 100%); color:#fff; text-align:center;
+           padding:22px 16px 40px; border-radius:0 0 28px 28px; box-shadow:0 6px 18px rgba(194,65,12,.25); }
+  header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--green); border-radius:0 0 28px 28px; }
+  header h1 { margin:0; font-size:1.3rem; line-height:1.45; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,.2); }
+  header .lead { display:inline-block; margin:12px auto 0; background:#fff; color:var(--saffron-d); font-weight:800; font-size:1.05rem;
+                 letter-spacing:.04em; padding:7px 20px; border-radius:99px; border-bottom:3px solid var(--green); box-shadow:0 3px 8px rgba(0,0,0,.15); }
+  .lang { display:inline-flex; background:rgba(255,255,255,.22); border-radius:99px; padding:3px; margin-bottom:14px; }
+  .lang button { background:none; color:#fff; border:0; padding:6px 14px; border-radius:99px; font:inherit; font-size:.8rem; font-weight:600; min-height:34px; cursor:pointer; }
+  .lang button.on { background:#fff; color:var(--saffron-d); }
+
+  main { max-width:760px; margin:-22px auto 0; padding:0 14px 40px; position:relative; }
+  form { background:var(--card); border-radius:18px; padding:20px 18px; box-shadow:0 8px 24px rgba(0,0,0,.08); position:relative; }
+  form::before { content:""; position:absolute; left:0; right:0; top:0; height:5px; background:linear-gradient(90deg,var(--saffron) 0 50%,var(--green) 50% 100%); border-radius:18px 18px 0 0; }
+  .intro { margin:6px 0 16px; color:var(--muted); font-size:.85rem; }
+
   .field { margin-bottom:16px; }
-  label { display:block; font-weight:600; margin-bottom:6px; }
+  label { display:block; font-weight:600; margin-bottom:6px; font-size:.92rem; }
   .req::after { content:" *"; color:var(--err); }
-  input, select, textarea { width:100%; padding:10px 12px; font:inherit; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
-  input:focus, select:focus, textarea:focus { outline:2px solid var(--saffron); border-color:var(--saffron); }
-  textarea { min-height:80px; resize:vertical; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:560px){ .row { grid-template-columns:1fr; } }
-  .err { color:var(--err); font-size:.85rem; min-height:1em; margin-top:4px; }
+  input, select, textarea { width:100%; padding:12px; font:inherit; font-size:1rem; border:1.5px solid #d6dbe3; border-radius:12px; background:#fff; min-height:48px; transition:border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--saffron); box-shadow:0 0 0 4px rgba(242,111,33,.18); }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:grid; grid-template-columns:1fr; gap:0; }
+  @media (min-width:560px){ .row { grid-template-columns:1fr 1fr; gap:16px; } header h1 { font-size:1.6rem; } }
+  .err { color:var(--err); font-size:.82rem; min-height:1em; margin-top:4px; }
   .invalid { border-color:var(--err); }
   .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
   .actions button { flex:1 1 140px; }
-  input, select, textarea, button { min-height:46px; }
-  button { font:inherit; font-weight:600; padding:12px 18px; border-radius:8px; border:0; cursor:pointer; }
+  button { font:inherit; font-weight:600; padding:13px 18px; border-radius:12px; border:0; cursor:pointer; min-height:48px; }
   button:disabled { opacity:.6; cursor:wait; }
-  .primary { background:var(--green); color:#fff; }
-  .secondary { background:#e5e7eb; color:var(--ink); }
-  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--green); color:#fff; padding:10px 18px; border-radius:8px; display:none; max-width:90%; text-align:center; }
+  .primary { background:linear-gradient(135deg,#16a30a,var(--green)); color:#fff; box-shadow:0 4px 10px rgba(19,136,8,.3); }
+  .secondary { background:#eef0f3; color:var(--ink); }
+  footer { text-align:center; color:var(--muted); font-size:.78rem; padding:0 16px 24px; }
+  #toast { position:fixed; bottom:calc(20px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--green); color:#fff; padding:12px 20px; border-radius:12px; display:none; max-width:90%; text-align:center; box-shadow:0 6px 16px rgba(0,0,0,.25); z-index:20; }
   #toast.bad { background:var(--err); }
 </style>
 </head>
-<body>
+<body data-lang="both">
 <header>
-  <h1>BJP Erode North District / பாஜக ஈரோடு வடக்கு மாவட்டம்</h1>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-l="both" class="on">தமிழ் + EN</button>
+    <button type="button" data-l="ta">தமிழ்</button>
+    <button type="button" data-l="en">English</button>
+  </div>
+  <h1><span class="en">BJP Erode North District</span><span class="ta">பாஜக ஈரோடு வடக்கு மாவட்டம்</span></h1>
+  <p class="lead">SM Senthil Kumar</p>
 </header>
 
 <main>
   <form id="f" novalidate autocomplete="off">
+    <p class="intro"><span class="en">Please fill in your details. Fields marked * are required.</span><span class="ta">உங்கள் விவரங்களை நிரப்பவும். * குறியிட்டவை கட்டாயம்.</span></p>
+
     <div class="field">
-      <label class="req" for="name">Name / பெயர்</label>
-      <input id="name" name="name" type="text" required>
+      <label class="req" for="name"><span class="en">Name</span><span class="ta">பெயர்</span></label>
+      <input id="name" name="name" type="text" autocomplete="name" required>
       <div class="err" data-for="name"></div>
     </div>
 
     <div class="row">
       <div class="field">
-        <label class="req" for="age">Age / வயது</label>
+        <label class="req" for="age"><span class="en">Age</span><span class="ta">வயது</span></label>
         <input id="age" name="age" type="number" min="18" max="120" inputmode="numeric" required>
         <div class="err" data-for="age"></div>
       </div>
       <div class="field">
-        <label class="req" for="gender">Gender / பாலினம்</label>
+        <label class="req" for="gender"><span class="en">Gender</span><span class="ta">பாலினம்</span></label>
         <select id="gender" name="gender" required>
-          <option value="">-- Select / தேர்வு செய்க --</option>
-          <option value="Male">Male / ஆண்</option>
-          <option value="Female">Female / பெண்</option>
-          <option value="Other">Other / மற்றவை</option>
+          <option value="" data-en="-- Select --" data-ta="-- தேர்வு செய்க --"></option>
+          <option value="Male" data-en="Male" data-ta="ஆண்"></option>
+          <option value="Female" data-en="Female" data-ta="பெண்"></option>
+          <option value="Other" data-en="Other" data-ta="மற்றவை"></option>
         </select>
         <div class="err" data-for="gender"></div>
       </div>
     </div>
 
     <div class="field">
-      <label class="req" for="address">Address / முகவரி</label>
-      <textarea id="address" name="address" required></textarea>
+      <label class="req" for="address"><span class="en">Address</span><span class="ta">முகவரி</span></label>
+      <textarea id="address" name="address" autocomplete="street-address" required></textarea>
       <div class="err" data-for="address"></div>
     </div>
 
     <div class="row">
       <div class="field">
-        <label class="req" for="aadhar">Aadhar Number / ஆதார் எண்</label>
+        <label class="req" for="aadhar"><span class="en">Aadhar Number</span><span class="ta">ஆதார் எண்</span></label>
         <input id="aadhar" name="aadhar" type="text" inputmode="numeric" maxlength="14" placeholder="XXXX XXXX XXXX" required>
         <div class="err" data-for="aadhar"></div>
       </div>
       <div class="field">
-        <label class="req" for="mobile">Mobile Number / கைபேசி எண்</label>
-        <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digits" required>
+        <label class="req" for="mobile"><span class="en">Mobile Number</span><span class="ta">கைபேசி எண்</span></label>
+        <input id="mobile" name="mobile" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" placeholder="10 digits" required>
         <div class="err" data-for="mobile"></div>
       </div>
     </div>
 
     <div class="field">
-      <label for="email">Email ID / மின்னஞ்சல் முகவரி</label>
-      <input id="email" name="email" type="email">
+      <label for="email"><span class="en">Email ID</span><span class="ta">மின்னஞ்சல் முகவரி</span></label>
+      <input id="email" name="email" type="email" autocomplete="email">
       <div class="err" data-for="email"></div>
     </div>
 
     <div class="field">
-      <label for="position">Party Position / கட்சியின் பதவி</label>
+      <label for="position"><span class="en">Party Position</span><span class="ta">கட்சியின் பதவி</span></label>
       <input id="position" name="position" type="text">
       <div class="err" data-for="position"></div>
     </div>
 
     <div class="actions">
-      <button type="submit" class="primary" id="submit">Submit / சமர்ப்பி</button>
-      <button type="reset" class="secondary">Clear / அழி</button>
+      <button type="submit" class="primary" id="submit"><span class="en">Submit</span><span class="ta">சமர்ப்பி</span></button>
+      <button type="reset" class="secondary"><span class="en">Clear</span><span class="ta">அழி</span></button>
     </div>
   </form>
 </main>
+<footer>BJP Erode North District · SM Senthil Kumar</footer>
 <div id="toast"></div>
 
 <script>
@@ -113,55 +142,86 @@
   var form = document.getElementById("f");
   var btn = document.getElementById("submit");
 
+  // ---------- language ----------
+  function bi(en, ta) { return '<span class="en">' + en + '</span><span class="ta">' + ta + "</span>"; }
+
+  function setLang(l) {
+    document.body.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "en" ? "en" : "ta";
+    document.querySelectorAll(".lang button").forEach(function (b) { b.className = b.getAttribute("data-l") === l ? "on" : ""; });
+    document.querySelectorAll("option[data-en]").forEach(function (o) {
+      var en = o.getAttribute("data-en"), ta = o.getAttribute("data-ta");
+      o.textContent = l === "en" ? en : l === "ta" ? ta : en + " / " + ta;
+    });
+    try { localStorage.setItem("bjp_lang", l); } catch (e) {}
+  }
+  document.querySelector(".lang").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (b) setLang(b.getAttribute("data-l"));
+  });
+  var saved = ""; try { saved = localStorage.getItem("bjp_lang") || ""; } catch (e) {}
+  setLang(saved === "en" || saved === "ta" ? saved : "both");
+
+  // ---------- input formatting ----------
   form.aadhar.addEventListener("input", function () {
     var d = this.value.replace(/\D/g, "").slice(0, 12);
     this.value = d.replace(/(.{4})/g, "$1 ").trim();
   });
   form.mobile.addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 10); });
 
+  // ---------- validation ----------
+  var M = {
+    name:    bi("Enter your name", "பெயரை உள்ளிடவும்"),
+    age:     bi("Age must be 18–120", "வயது 18–120 ஆக இருக்க வேண்டும்"),
+    gender:  bi("Select gender", "பாலினத்தைத் தேர்வு செய்க"),
+    address: bi("Enter your address", "முகவரியை உள்ளிடவும்"),
+    aadhar:  bi("Enter 12 digits", "12 இலக்கங்கள் தேவை"),
+    mobile:  bi("Enter a valid 10-digit mobile", "சரியான 10 இலக்க எண்ணை உள்ளிடவும்"),
+    email:   bi("Invalid email", "தவறான மின்னஞ்சல்")
+  };
   var rules = {
-    name:     function (v) { return v.trim().length >= 2 ? "" : "Enter name / பெயரை உள்ளிடவும்"; },
-    age:      function (v) { var n = +v; return (n >= 18 && n <= 120) ? "" : "Age 18–120 / வயது 18–120"; },
-    gender:   function (v) { return v ? "" : "Select gender / பாலினத்தைத் தேர்வு செய்க"; },
-    address:  function (v) { return v.trim().length >= 5 ? "" : "Enter address / முகவரியை உள்ளிடவும்"; },
-    aadhar:   function (v) { return /^\d{12}$/.test(v.replace(/\s/g, "")) ? "" : "12 digits required / 12 இலக்கங்கள் தேவை"; },
-    mobile:   function (v) { return /^[6-9]\d{9}$/.test(v) ? "" : "Valid 10-digit mobile / சரியான 10 இலக்க எண்"; },
-    email:    function (v) { return (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ? "" : "Invalid email / தவறான மின்னஞ்சல்"; },
+    name:     function (v) { return v.trim().length >= 2 ? "" : M.name; },
+    age:      function (v) { var n = +v; return (n >= 18 && n <= 120) ? "" : M.age; },
+    gender:   function (v) { return v ? "" : M.gender; },
+    address:  function (v) { return v.trim().length >= 5 ? "" : M.address; },
+    aadhar:   function (v) { return /^\d{12}$/.test(v.replace(/\s/g, "")) ? "" : M.aadhar; },
+    mobile:   function (v) { return /^[6-9]\d{9}$/.test(v) ? "" : M.mobile; },
+    email:    function (v) { return (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ? "" : M.email; },
     position: function () { return ""; }
   };
 
   function check(name) {
     var el = form[name], msg = rules[name](el.value);
-    form.querySelector('.err[data-for="' + name + '"]').textContent = msg;
+    form.querySelector('.err[data-for="' + name + '"]').innerHTML = msg;
     el.classList.toggle("invalid", !!msg);
     return !msg;
   }
   Object.keys(rules).forEach(function (n) { form[n].addEventListener("blur", function () { check(n); }); });
 
-  function toast(t, bad) {
-    var el = document.getElementById("toast"); el.textContent = t; el.className = bad ? "bad" : "";
+  function toast(html, bad) {
+    var el = document.getElementById("toast"); el.innerHTML = html; el.className = bad ? "bad" : "";
     el.style.display = "block";
-    setTimeout(function () { el.style.display = "none"; }, 3000);
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = "none"; }, 3500);
   }
 
   function clearErrors() {
-    form.querySelectorAll(".err").forEach(function (x) { x.textContent = ""; });
+    form.querySelectorAll(".err").forEach(function (x) { x.innerHTML = ""; });
     form.querySelectorAll(".invalid").forEach(function (x) { x.classList.remove("invalid"); });
   }
 
+  // ---------- submit ----------
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var ok = Object.keys(rules).map(check).every(Boolean);
     if (!ok) { var bad = form.querySelector(".invalid"); if (bad) bad.focus(); return; }
-    if (!SHEET_URL) { toast("Sheet not connected yet / ஷீட் இணைக்கப்படவில்லை", true); return; }
+    if (!SHEET_URL) { toast(bi("Sheet not connected yet", "ஷீட் இணைக்கப்படவில்லை"), true); return; }
 
     var rec = { token: SHEET_TOKEN, savedAt: new Date().toISOString() };
     Object.keys(rules).forEach(function (n) { rec[n] = form[n].value.trim(); });
 
     btn.disabled = true;
     fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) })
-      .then(function () { form.reset(); clearErrors(); toast("Submitted / சமர்ப்பிக்கப்பட்டது ✓"); })
-      .catch(function () { toast("Failed, please try again / தோல்வி, மீண்டும் முயற்சிக்கவும்", true); })
+      .then(function () { form.reset(); clearErrors(); toast(bi("Submitted ✓", "சமர்ப்பிக்கப்பட்டது ✓")); })
+      .catch(function () { toast(bi("Failed, please try again", "தோல்வி, மீண்டும் முயற்சிக்கவும்"), true); })
       .then(function () { btn.disabled = false; });
   });
 

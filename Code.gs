@@ -7,6 +7,10 @@ var ADMIN_PASS  = "CHANGE-ME-admin-password";           // admin password (chang
 var SHEET_ID    = "YOUR_GOOGLE_SHEET_ID";               // the ID in your Sheet's URL
 var SHEET_NAME  = "Members";
 var HEADERS = ["Saved At", "Name", "Age", "Gender", "Address", "Aadhar Number", "Mobile Number", "Email ID", "Party Position"];
+var CHUNK = 30000; // CacheService values are limited to 100KB, so rows are cached in pieces
+
+// Wakes the script (used by the admin page while the password is being typed).
+function doGet() { return out_({ ok: true }); }
 
 function doPost(e) {
   try {
@@ -25,10 +29,11 @@ function add_(d) {
   var sh = sheet_();
   sh.appendRow([d.savedAt, d.name, d.age, d.gender, d.address,
                 String(d.aadhar).replace(/\s/g, ""), d.mobile, d.email, d.position]);
+  CacheService.getScriptCache().remove("rows_n"); // new data: drop the cached copy
   return out_({ ok: true });
 }
 
-// ---- Admin login (5 wrong tries = 10 minute lock) ----
+// ---- Admin login (5 wrong tries = 10 minute lock). Can return the rows too: one request instead of two. ----
 function login_(d) {
   var cache = CacheService.getScriptCache();
   var fails = Number(cache.get("fails") || 0);
@@ -37,7 +42,9 @@ function login_(d) {
     var session = Utilities.getUuid();
     cache.put("s_" + session, "1", 21600); // valid 6 hours
     cache.remove("fails");
-    return out_({ ok: true, session: session });
+    var res = { ok: true, session: session };
+    if (d.rows) res.rows = rows_();
+    return out_(res);
   }
   cache.put("fails", String(fails + 1), 600);
   return out_({ ok: false, error: "invalid" });
@@ -48,9 +55,23 @@ function list_(d) {
   if (!d.session || !CacheService.getScriptCache().get("s_" + d.session)) {
     return out_({ ok: false, error: "session" });
   }
+  return out_({ ok: true, rows: rows_() });
+}
+
+// Rows come from the cache when possible (fast), otherwise from the Sheet.
+function rows_() {
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get("rows_n") || 0), i;
+  if (n > 0) {
+    var keys = [];
+    for (i = 0; i < n; i++) keys.push("rows_" + i);
+    var got = cache.getAll(keys), s = "", ok = true;
+    for (i = 0; i < n; i++) { if (got["rows_" + i] == null) { ok = false; break; } s += got["rows_" + i]; }
+    if (ok) { try { return JSON.parse(s); } catch (e) {} }
+  }
   var values = sheet_().getDataRange().getValues();
   var rows = [];
-  for (var i = 1; i < values.length; i++) {
+  for (i = 1; i < values.length; i++) {
     var v = values[i];
     rows.push({
       savedAt: v[0] instanceof Date ? v[0].toISOString() : String(v[0]),
@@ -58,7 +79,13 @@ function list_(d) {
       aadhar: String(v[5]), mobile: String(v[6]), email: String(v[7]), position: String(v[8])
     });
   }
-  return out_({ ok: true, rows: rows });
+  try {
+    var json = JSON.stringify(rows), put = {}, parts = Math.ceil(json.length / CHUNK);
+    for (i = 0; i < parts; i++) put["rows_" + i] = json.substr(i * CHUNK, CHUNK);
+    put["rows_n"] = String(parts);
+    cache.putAll(put, 21600);
+  } catch (e) {}
+  return rows;
 }
 
 function sheet_() {

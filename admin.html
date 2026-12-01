@@ -211,31 +211,49 @@
   $("lf").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("lbtn"), msg = $("lmsg"); msg.textContent = ""; btn.disabled = true;
-    api({ action: "login", user: $("u").value.trim(), pass: $("p").value })
+    api({ action: "login", user: $("u").value.trim(), pass: $("p").value, rows: true })
       .then(function (r) {
-        if (r.ok) { session = r.session; store("adm", session); $("p").value = ""; enter(); }
+        if (r.ok) {
+          session = r.session; store("adm", session); $("p").value = "";
+          $("loginView").hidden = true; $("appView").hidden = false;
+          if (r.rows) apply(r.rows); else load();   // login already returns the data: one request, not two
+        }
         else msg.textContent = r.error === "locked" ? "Too many attempts. Try again in 10 minutes." : "Wrong username or password.";
       })
       .catch(function (err) { msg.textContent = "Cannot connect: " + err.message; })
       .then(function () { btn.disabled = false; });
   });
 
-  function logout() { session = ""; rows = []; store("adm", null); $("appView").hidden = true; $("loginView").hidden = false; }
+  function logout() { session = ""; rows = []; store("adm", null); store("adm_rows", null); $("appView").hidden = true; $("loginView").hidden = false; }
   $("logout").addEventListener("click", logout);
-  $("refresh").addEventListener("click", load);
+  $("refresh").addEventListener("click", function () { load(); });
 
-  function enter() { $("loginView").hidden = true; $("appView").hidden = false; load(); }
+  // show data and keep a copy for this browser tab, so the next open is instant
+  function apply(list) {
+    rows = prepare(list);
+    store("adm_rows", JSON.stringify(list));
+    fillPositions(); render();
+  }
+
+  function enter() {
+    $("loginView").hidden = true; $("appView").hidden = false;
+    var cached = recall("adm_rows");
+    if (cached) { try { rows = prepare(JSON.parse(cached)); fillPositions(); render(); $("shown").textContent = "Updating…"; } catch (e) {} }
+    load();
+  }
 
   function load() {
-    $("shown").textContent = "Loading…";
-    api({ action: "list", session: session })
+    if (!rows.length) $("shown").textContent = "Loading…";
+    return api({ action: "list", session: session })
       .then(function (r) {
         if (!r.ok) { if (r.error === "session") { logout(); $("lmsg").textContent = "Session expired. Please login again."; } else $("shown").textContent = "Error: " + r.error; return; }
-        rows = prepare(r.rows);
-        fillPositions(); render();
+        apply(r.rows);
       })
-      .catch(function (err) { $("shown").textContent = "Cannot connect: " + err.message; });
+      .catch(function (err) { $("shown").textContent = rows.length ? "Offline: showing last loaded data" : "Cannot connect: " + err.message; });
   }
+
+  // wake the backend while the admin types the password (Apps Script sleeps when idle)
+  if (SHEET_URL) { try { fetch(SHEET_URL, { mode: "no-cors" }); } catch (e) {} }
 
   // ---------- data ----------
   function dayKey(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (x < 10 ? "0" : "") + x; }

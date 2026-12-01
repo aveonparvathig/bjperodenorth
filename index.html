@@ -24,7 +24,9 @@
   .err { color:var(--err); font-size:.85rem; min-height:1em; margin-top:4px; }
   .invalid { border-color:var(--err); }
   .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
-  button { font:inherit; font-weight:600; padding:10px 18px; border-radius:8px; border:0; cursor:pointer; }
+  .actions button { flex:1 1 140px; }
+  input, select, textarea, button { min-height:46px; }
+  button { font:inherit; font-weight:600; padding:12px 18px; border-radius:8px; border:0; cursor:pointer; }
   button:disabled { opacity:.6; cursor:wait; }
   .primary { background:var(--green); color:#fff; }
   .secondary { background:#e5e7eb; color:var(--ink); }

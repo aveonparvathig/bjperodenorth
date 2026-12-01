@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BJP Erode North - Admin</title>
+<style>
+  :root { --saffron:#f26f21; --green:#138808; --ink:#1f2937; --muted:#6b7280; --bg:#fff7f0; --card:#fff; --line:#e5e7eb; --err:#b91c1c; --warn:#b45309; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:"Segoe UI","Nirmala UI",Latha,system-ui,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+  [hidden] { display:none !important; }
+  button, input, select { font:inherit; }
+  input, select { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; min-height:44px; }
+  input:focus, select:focus { outline:2px solid var(--saffron); border-color:var(--saffron); }
+  button { border:0; border-radius:10px; padding:12px 16px; font-weight:600; cursor:pointer; min-height:44px; }
+  button:disabled { opacity:.6; }
+  .primary { background:var(--green); color:#fff; }
+  .secondary { background:#e5e7eb; color:var(--ink); }
+
+  /* top bar */
+  .top { position:sticky; top:0; z-index:10; background:linear-gradient(90deg,var(--saffron),#ff9a4d); color:#fff; border-bottom:4px solid var(--green); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .top h1 { margin:0; font-size:1rem; line-height:1.25; }
+  .top button { background:rgba(255,255,255,.2); color:#fff; padding:8px 12px; min-height:38px; }
+
+  /* login */
+  .login { max-width:420px; margin:40px auto; padding:0 16px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .box h2 { margin:0 0 14px; }
+  .box label { display:block; font-weight:600; margin:12px 0 6px; }
+  .msg { color:var(--err); min-height:1.2em; margin:10px 0 0; font-size:.9rem; }
+
+  main { max-width:900px; margin:0 auto; padding:12px; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .stat b { display:block; font-size:1.6rem; }
+  .stat span { color:var(--muted); font-size:.8rem; }
+  .stat.warn b { color:var(--warn); }
+
+  /* filters */
+  .bar { display:flex; gap:8px; margin-bottom:10px; }
+  .bar .secondary { flex:0 0 auto; }
+  .filters { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; display:grid; gap:10px; grid-template-columns:1fr; }
+  .filters label { font-size:.8rem; color:var(--muted); display:block; margin-bottom:4px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .count { color:var(--muted); font-size:.85rem; margin:4px 2px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .count button { padding:6px 12px; min-height:36px; background:var(--saffron); color:#fff; }
+
+  /* record cards */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .card.dup { border-left:5px solid var(--warn); }
+  .head { padding:12px; display:flex; justify-content:space-between; gap:10px; cursor:pointer; }
+  .head .n { font-weight:700; }
+  .head .s { color:var(--muted); font-size:.85rem; margin-top:2px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .tag { font-size:.7rem; padding:2px 8px; border-radius:99px; background:#fef3c7; color:var(--warn); font-weight:600; }
+  .tag.ok { background:#dcfce7; color:var(--green); }
+  .when { text-align:right; font-size:.75rem; color:var(--muted); white-space:nowrap; }
+  .detail { padding:0 12px 12px; border-top:1px dashed var(--line); font-size:.9rem; }
+  .detail dl { margin:10px 0 0; display:grid; grid-template-columns:110px 1fr; gap:6px 10px; }
+  .detail dt { color:var(--muted); }
+  .detail dd { margin:0; word-break:break-word; }
+  .detail a { color:var(--green); font-weight:600; }
+
+  .more { width:100%; margin-top:4px; }
+  .empty { text-align:center; color:var(--muted); padding:30px 10px; }
+
+  /* date-wise */
+  .day { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px; cursor:pointer; }
+  .day .r { display:flex; justify-content:space-between; font-weight:600; gap:8px; }
+  .day .r small { color:var(--muted); font-weight:400; }
+  .track { height:8px; background:#f1f5f9; border-radius:99px; margin-top:8px; overflow:hidden; }
+  .fill { height:100%; background:var(--green); }
+
+  /* bottom nav */
+  nav { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom); z-index:10; }
+  nav button { flex:1; background:none; border-radius:0; padding:12px 4px; color:var(--muted); min-height:56px; }
+  nav button.on { color:var(--green); box-shadow:inset 0 3px 0 var(--green); }
+
+  @media (min-width:700px) {
+    .stats { grid-template-columns:repeat(4,1fr); }
+    .filters { grid-template-columns:repeat(3,1fr); }
+    .filters .wide { grid-column:1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginView" class="login">
+  <div class="box">
+    <h2>Admin Login</h2>
+    <form id="lf" autocomplete="on">
+      <label for="u">Username</label>
+      <input id="u" name="username" autocomplete="username" autocapitalize="off" required>
+      <label for="p">Password</label>
+      <input id="p" name="password" type="password" autocomplete="current-password" required>
+      <div class="msg" id="lmsg"></div>
+      <button class="primary" id="lbtn" type="submit" style="width:100%;margin-top:8px">Login</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="appView" hidden>
+  <div class="top">
+    <h1>BJP Erode North District<br><small>பாஜக ஈரோடு வடக்கு மாவட்டம்</small></h1>
+    <div style="display:flex;gap:6px">
+      <button id="refresh" type="button" title="Refresh">⟳</button>
+      <button id="logout" type="button">Logout</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><span>Total entries</span></div>
+      <div class="stat"><b id="sToday">0</b><span>Registered today</span></div>
+      <div class="stat"><b id="sUnique">0</b><span>Unique people</span></div>
+      <div class="stat warn"><b id="sDup">0</b><span>Duplicate entries</span></div>
+    </div>
+
+    <!-- Records tab -->
+    <div id="tabRecords">
+      <div class="bar">
+        <input id="q" type="search" placeholder="Search name, mobile, Aadhar, address…">
+        <button class="secondary" id="ftoggle" type="button">Filters</button>
+      </div>
+      <div class="filters" id="filters" hidden>
+        <div class="two wide">
+          <div><label for="from">From date</label><input id="from" type="date"></div>
+          <div><label for="to">To date</label><input id="to" type="date"></div>
+        </div>
+        <div><label for="fGender">Gender</label>
+          <select id="fGender"><option value="">All</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label for="fPos">Party position</label>
+          <select id="fPos"><option value="">All</option></select></div>
+        <div><label for="fDup">Duplicates</label>
+          <select id="fDup">
+            <option value="all">Show all</option>
+            <option value="only">Duplicates only</option>
+            <option value="hide">Hide duplicates (keep first entry)</option>
+          </select></div>
+        <button class="secondary wide" id="clear" type="button">Clear filters</button>
+      </div>
+      <div class="count"><span id="shown"></span><button id="csv" type="button">Download CSV</button></div>
+      <div id="list"></div>
+      <button class="secondary more" id="more" hidden>Load more</button>
+    </div>
+
+    <!-- Date-wise tab -->
+    <div id="tabDates" hidden>
+      <div class="count"><span>Tap a date to see its registrations</span></div>
+      <div id="days"></div>
+    </div>
+  </main>
+
+  <nav>
+    <button id="navRecords" class="on" type="button">📋<br>Records</button>
+    <button id="navDates" type="button">📅<br>Date-wise</button>
+  </nav>
+</section>
+
+<script>
+(function () {
+  // Paste your Apps Script Web App URL (same one used in index.html)
+  var SHEET_URL = "";
+  var PAGE = 40;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var session = "", rows = [], shownCount = PAGE;
+
+  function store(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function recall(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+
+  function api(body) {
+    if (!SHEET_URL) return Promise.reject(new Error("SHEET_URL is not set in admin.html"));
+    return fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+
+  // ---------- login ----------
+  $("lf").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("lbtn"), msg = $("lmsg"); msg.textContent = ""; btn.disabled = true;
+    api({ action: "login", user: $("u").value.trim(), pass: $("p").value })
+      .then(function (r) {
+        if (r.ok) { session = r.session; store("adm", session); $("p").value = ""; enter(); }
+        else msg.textContent = r.error === "locked" ? "Too many attempts. Try again in 10 minutes." : "Wrong username or password.";
+      })
+      .catch(function (err) { msg.textContent = "Cannot connect: " + err.message; })
+      .then(function () { btn.disabled = false; });
+  });
+
+  function logout() { session = ""; rows = []; store("adm", null); $("appView").hidden = true; $("loginView").hidden = false; }
+  $("logout").addEventListener("click", logout);
+  $("refresh").addEventListener("click", load);
+
+  function enter() { $("loginView").hidden = true; $("appView").hidden = false; load(); }
+
+  function load() {
+    $("shown").textContent = "Loading…";
+    api({ action: "list", session: session })
+      .then(function (r) {
+        if (!r.ok) { if (r.error === "session") { logout(); $("lmsg").textContent = "Session expired. Please login again."; } else $("shown").textContent = "Error: " + r.error; return; }
+        rows = prepare(r.rows);
+        fillPositions(); render();
+      })
+      .catch(function (err) { $("shown").textContent = "Cannot connect: " + err.message; });
+  }
+
+  // ---------- data ----------
+  function dayKey(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (x < 10 ? "0" : "") + x; }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+
+  function prepare(list) {
+    var out = list.map(function (r, i) {
+      var t = new Date(r.savedAt);
+      return { i: i, t: isNaN(t) ? new Date(0) : t, name: r.name, age: r.age, gender: r.gender, address: r.address,
+               aadhar: digits(r.aadhar), mobile: digits(r.mobile), email: r.email, position: r.position,
+               dupA: false, dupM: false, repeat: false };
+    });
+    var cA = {}, cM = {};
+    out.forEach(function (r) { if (r.aadhar) cA[r.aadhar] = (cA[r.aadhar] || 0) + 1; if (r.mobile) cM[r.mobile] = (cM[r.mobile] || 0) + 1; });
+    out.forEach(function (r) { r.dupA = !!r.aadhar && cA[r.aadhar] > 1; r.dupM = !!r.mobile && cM[r.mobile] > 1; });
+    // earliest entry is the original; later ones with the same Aadhar or mobile are repeats
+    var seenA = {}, seenM = {};
+    out.slice().sort(function (a, b) { return a.t - b.t || a.i - b.i; }).forEach(function (r) {
+      r.repeat = (r.aadhar && seenA[r.aadhar]) || (r.mobile && seenM[r.mobile]) ? true : false;
+      if (r.aadhar) seenA[r.aadhar] = 1;
+      if (r.mobile) seenM[r.mobile] = 1;
+    });
+    return out;
+  }
+
+  function fillPositions() {
+    var sel = $("fPos"), cur = sel.value, seen = {};
+    rows.forEach(function (r) { if (r.position) seen[r.position.trim()] = 1; });
+    sel.innerHTML = '<option value="">All</option>' + Object.keys(seen).sort().map(function (p) { return "<option>" + esc(p) + "</option>"; }).join("");
+    sel.value = cur;
+  }
+
+  function filtered(skipDate) {
+    var q = $("q").value.trim().toLowerCase(), qd = digits(q);
+    var g = $("fGender").value, p = $("fPos").value, d = $("fDup").value;
+    var from = $("from").value, to = $("to").value;
+    return rows.filter(function (r) {
+      if (g && r.gender !== g) return false;
+      if (p && r.position.trim() !== p) return false;
+      if (d === "only" && !(r.dupA || r.dupM)) return false;
+      if (d === "hide" && r.repeat) return false;
+      if (!skipDate) { var k = dayKey(r.t); if (from && k < from) return false; if (to && k > to) return false; }
+      if (q) {
+        var hay = (r.name + " " + r.address + " " + r.position + " " + r.email + " " + r.gender).toLowerCase();
+        if (hay.indexOf(q) < 0 && !(qd && (r.mobile.indexOf(qd) >= 0 || r.aadhar.indexOf(qd) >= 0))) return false;
+      }
+      return true;
+    });
+  }
+
+  // ---------- render ----------
+  function fmtDate(t) { return t.getTime() ? t.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-"; }
+  function fmtTime(t) { return t.getTime() ? t.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : ""; }
+  function fmtAadhar(a) { return a.replace(/(.{4})/g, "$1 ").trim(); }
+
+  function renderStats() {
+    var today = dayKey(new Date());
+    $("sTotal").textContent = rows.length;
+    $("sToday").textContent = rows.filter(function (r) { return dayKey(r.t) === today; }).length;
+    var rep = rows.filter(function (r) { return r.repeat; }).length;
+    $("sUnique").textContent = rows.length - rep;
+    $("sDup").textContent = rep;
+  }
+
+  function renderList() {
+    var f = filtered(false).sort(function (a, b) { return b.t - a.t || b.i - a.i; });
+    $("shown").textContent = "Showing " + Math.min(shownCount, f.length) + " of " + f.length + " (total " + rows.length + ")";
+    $("list").innerHTML = f.length ? f.slice(0, shownCount).map(card).join("") : '<div class="empty">No records found.</div>';
+    $("more").hidden = f.length <= shownCount;
+  }
+
+  function card(r) {
+    var tags = "";
+    if (r.dupA) tags += '<span class="tag">Same Aadhar</span>';
+    if (r.dupM) tags += '<span class="tag">Same mobile</span>';
+    if (r.repeat) tags += '<span class="tag">Repeat entry</span>';
+    else if (r.dupA || r.dupM) tags += '<span class="tag ok">Original</span>';
+    return '<div class="card' + ((r.dupA || r.dupM) ? " dup" : "") + '" data-i="' + r.i + '">' +
+      '<div class="head"><div><div class="n">' + esc(r.name) + '</div><div class="s">' + esc(r.mobile) + (r.position ? " · " + esc(r.position) : "") + '</div>' +
+      (tags ? '<div class="tags">' + tags + "</div>" : "") + '</div><div class="when">' + fmtDate(r.t) + "<br>" + fmtTime(r.t) + "</div></div>" +
+      '<div class="detail" hidden><dl>' +
+      "<dt>Age / Gender</dt><dd>" + esc(r.age) + " / " + esc(r.gender) + "</dd>" +
+      "<dt>Mobile</dt><dd><a href=\"tel:" + esc(r.mobile) + '">' + esc(r.mobile) + "</a></dd>" +
+      "<dt>Aadhar</dt><dd>" + esc(fmtAadhar(r.aadhar)) + "</dd>" +
+      "<dt>Address</dt><dd>" + esc(r.address) + "</dd>" +
+      "<dt>Email</dt><dd>" + (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + "</a>" : "-") + "</dd>" +
+      "<dt>Position</dt><dd>" + (esc(r.position) || "-") + "</dd>" +
+      "</dl></div></div>";
+  }
+
+  function renderDays() {
+    var f = filtered(true), map = {};
+    f.forEach(function (r) { var k = dayKey(r.t); (map[k] = map[k] || { n: 0, d: 0, t: r.t }); map[k].n++; if (r.repeat) map[k].d++; });
+    var keys = Object.keys(map).sort().reverse(), max = 1;
+    keys.forEach(function (k) { if (map[k].n > max) max = map[k].n; });
+    $("days").innerHTML = keys.length ? keys.map(function (k) {
+      var m = map[k];
+      return '<div class="day" data-d="' + k + '"><div class="r"><span>' + fmtDate(m.t) + '</span><span>' + m.n + ' <small>registered' + (m.d ? " · " + m.d + " repeat" : "") + '</small></span></div>' +
+        '<div class="track"><div class="fill" style="width:' + Math.round(m.n / max * 100) + '%"></div></div></div>';
+    }).join("") : '<div class="empty">No records found.</div>';
+  }
+
+  function render() { renderStats(); renderList(); renderDays(); }
+  function resetAndRender() { shownCount = PAGE; render(); }
+
+  // ---------- events ----------
+  ["q", "from", "to", "fGender", "fPos", "fDup"].forEach(function (id) { $(id).addEventListener("input", resetAndRender); });
+  $("ftoggle").addEventListener("click", function () { $("filters").hidden = !$("filters").hidden; });
+  $("clear").addEventListener("click", function () { ["q", "from", "to", "fGender", "fPos"].forEach(function (id) { $(id).value = ""; }); $("fDup").value = "all"; resetAndRender(); });
+  $("more").addEventListener("click", function () { shownCount += PAGE; renderList(); });
+
+  $("list").addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var h = e.target.closest(".head"); if (!h) return;
+    var d = h.parentNode.querySelector(".detail"); d.hidden = !d.hidden;
+  });
+
+  $("days").addEventListener("click", function (e) {
+    var d = e.target.closest(".day"); if (!d) return;
+    $("from").value = $("to").value = d.getAttribute("data-d");
+    tab("Records"); resetAndRender();
+  });
+
+  function tab(name) {
+    $("tabRecords").hidden = name !== "Records"; $("tabDates").hidden = name !== "Dates";
+    $("navRecords").className = name === "Records" ? "on" : ""; $("navDates").className = name === "Dates" ? "on" : "";
+    window.scrollTo(0, 0);
+  }
+  $("navRecords").addEventListener("click", function () { tab("Records"); });
+  $("navDates").addEventListener("click", function () { tab("Dates"); });
+
+  $("csv").addEventListener("click", function () {
+    var f = filtered(false).sort(function (a, b) { return a.t - b.t; });
+    if (!f.length) return;
+    var q = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var head = ["Saved At", "Name", "Age", "Gender", "Address", "Aadhar Number", "Mobile Number", "Email ID", "Party Position", "Duplicate"];
+    var lines = [head.map(q).join(",")].concat(f.map(function (r) {
+      return [r.t.toISOString(), r.name, r.age, r.gender, r.address, "'" + r.aadhar, r.mobile, r.email, r.position, r.repeat ? "Repeat" : (r.dupA || r.dupM ? "Original" : "")].map(q).join(",");
+    }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "bjp_erode_north_members.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  // resume session in the same browser tab
+  session = recall("adm");
+  if (session) enter();
+})();
+</script>
+</body>
+</html>

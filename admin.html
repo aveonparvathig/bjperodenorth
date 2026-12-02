@@ -435,13 +435,31 @@
   $("navDates").addEventListener("click", function () { tab("Dates"); });
 
   // ---------- Excel download (.xlsx: Tamil font, Aadhar/mobile kept as text, filters, frozen header) ----------
-  function loadExcelJS() {
-    if (window.ExcelJS) return Promise.resolve();
+  function loadScript(url, test) {
+    if (test()) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
-      s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
-      s.onload = resolve; s.onerror = function () { reject(new Error("Could not load the Excel library (check internet)")); };
+      s.src = url; s.onload = resolve;
+      s.onerror = function () { reject(new Error("Could not load the Excel library (check internet)")); };
       document.head.appendChild(s);
+    });
+  }
+  function loadExcelJS() {
+    return Promise.all([
+      loadScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js", function () { return window.ExcelJS; }),
+      loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", function () { return window.JSZip; })
+    ]);
+  }
+  // ExcelJS writes a theme that maps Tamil text to the "Latha" font, which Windows 11 no longer has (Tamil then shows as boxes).
+  // Point it at Nirmala UI, which every Windows PC has.
+  function fixTamilTheme(buf) {
+    return JSZip.loadAsync(buf).then(function (zip) {
+      var f = zip.file("xl/theme/theme1.xml");
+      if (!f) return buf;
+      return f.async("string").then(function (xml) {
+        zip.file("xl/theme/theme1.xml", xml.replace(/(script="Taml" typeface=")[^"]*(")/g, "$1Nirmala UI$2"));
+        return zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
+      });
     });
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -478,7 +496,7 @@
       ws.views = [{ state: "frozen", ySplit: 1 }];
       ws.autoFilter = { from: "A1", to: "K1" };
       return wb.xlsx.writeBuffer();
-    }).then(function (buf) {
+    }).then(fixTamilTheme).then(function (buf) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       a.download = "kashi_tamil_sangamam_5.0_members_" + dayKey(new Date()) + ".xlsx"; a.click(); URL.revokeObjectURL(a.href);

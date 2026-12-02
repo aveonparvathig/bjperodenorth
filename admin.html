@@ -126,7 +126,7 @@
 <!-- APP -->
 <section id="appView" hidden>
   <div class="top">
-    <h1>BJP Erode North District<br><small>பாஜக ஈரோடு வடக்கு மாவட்டம்</small></h1>
+    <h1>BJP Erode North District<br><small>பாஜக ஈரோடு வடக்கு மாவட்டம்</small><br><small>காசி தமிழ் சங்கமம் 5.0</small></h1>
     <div style="display:flex;gap:6px">
       <button id="refresh" type="button" title="Refresh">⟳</button>
       <button id="logout" type="button">Logout</button>
@@ -444,7 +444,7 @@
     }));
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "bjp_erode_north_members.csv"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "kashi_tamil_sangamam_5.0_members_" + dayKey(new Date()) + ".csv"; a.click(); URL.revokeObjectURL(a.href);
   });
 
   // resume session in the same browser tab

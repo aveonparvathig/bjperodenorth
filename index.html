@@ -94,8 +94,8 @@
     </div>
 
     <div class="field">
-      <label class="req" for="address"><span class="en">Address</span><span class="ta">முகவரி</span></label>
-      <textarea id="address" name="address" autocomplete="street-address" required></textarea>
+      <label for="address"><span class="en">Address</span><span class="ta">முகவரி</span></label>
+      <textarea id="address" name="address" autocomplete="street-address"></textarea>
       <div class="err" data-for="address"></div>
     </div>
 
@@ -182,7 +182,7 @@
     name:     function (v) { return v.trim().length >= 2 ? "" : M.name; },
     age:      function (v) { return Number(v) >= 1 ? "" : M.age; },
     gender:   function (v) { return v ? "" : M.gender; },
-    address:  function (v) { return v.trim().length >= 5 ? "" : M.address; },
+    address:  function () { return ""; },
     aadhar:   function (v) { return /^\d{12}$/.test(v.replace(/\s/g, "")) ? "" : M.aadhar; },
     mobile:   function (v) { return /^[6-9]\d{9}$/.test(v) ? "" : M.mobile; },
     email:    function (v) { return (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ? "" : M.email; },

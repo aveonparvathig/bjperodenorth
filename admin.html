@@ -167,7 +167,7 @@
       <div class="count"><span id="shown"></span>
         <span class="right">
           <span class="views"><button id="vGrid" type="button">Grid</button><button id="vCards" type="button">Cards</button></span>
-          <button id="csv" type="button">Download CSV</button>
+          <button id="csv" type="button">Download Excel</button>
         </span>
       </div>
       <div id="gridWrap" class="gridwrap" hidden></div>
@@ -434,17 +434,56 @@
   $("navRecords").addEventListener("click", function () { tab("Records"); });
   $("navDates").addEventListener("click", function () { tab("Dates"); });
 
+  // ---------- Excel download (.xlsx: Tamil font, Aadhar/mobile kept as text, filters, frozen header) ----------
+  function loadExcelJS() {
+    if (window.ExcelJS) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+      s.onload = resolve; s.onerror = function () { reject(new Error("Could not load the Excel library (check internet)")); };
+      document.head.appendChild(s);
+    });
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function stamp(t) { return dayKey(t) + " " + pad2(t.getHours()) + ":" + pad2(t.getMinutes()); }
+
   $("csv").addEventListener("click", function () {
-    var f = filtered(false).sort(function (a, b) { return a.t - b.t; });
+    var f = filtered(false).sort(function (a, b) { return a.t - b.t || a.i - b.i; });
     if (!f.length) return;
-    var q = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var head = ["Saved At", "Name", "Age", "Gender", "Address", "Aadhar Number", "Mobile Number", "Email ID", "Party Position", "Duplicate"];
-    var lines = [head.map(q).join(",")].concat(f.map(function (r) {
-      return [r.t.toISOString(), r.name, r.age, r.gender, r.address, "'" + r.aadhar, r.mobile, r.email, r.position, r.repeat ? "Repeat" : (r.dupA || r.dupM ? "Original" : "")].map(q).join(",");
-    }));
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "kashi_tamil_sangamam_5.0_members_" + dayKey(new Date()) + ".csv"; a.click(); URL.revokeObjectURL(a.href);
+    var btn = $("csv"), label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
+    loadExcelJS().then(function () {
+      var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Members");
+      var FONT = "Nirmala UI";   // has Tamil glyphs, so Tamil text shows correctly in Excel
+      ws.columns = [
+        { header: "S.No", key: "n", width: 7 }, { header: "Saved At", key: "t", width: 18 }, { header: "Name", key: "name", width: 28 },
+        { header: "Age", key: "age", width: 7 }, { header: "Gender", key: "gender", width: 10 }, { header: "Address", key: "address", width: 42 },
+        { header: "Aadhar Number", key: "aadhar", width: 17 }, { header: "Mobile Number", key: "mobile", width: 15 },
+        { header: "Email ID", key: "email", width: 28 }, { header: "Party Position", key: "position", width: 22 }, { header: "Duplicate", key: "dup", width: 11 }
+      ];
+      f.forEach(function (r, i) {
+        var row = ws.addRow({ n: i + 1, t: stamp(r.t), name: r.name, age: Number(r.age) || r.age, gender: r.gender, address: r.address,
+          aadhar: r.aadhar, mobile: r.mobile, email: r.email, position: r.position, dup: statusOf(r) });
+        if (r.dupA || r.dupM) row.eachCell(function (c) { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } }; });
+      });
+      ws.getColumn("aadhar").numFmt = "@"; ws.getColumn("mobile").numFmt = "@";   // text, so no 8.8E+09
+      ws.eachRow(function (row, n) {
+        row.eachCell(function (c) {
+          c.font = { name: FONT, size: 11, bold: n === 1, color: { argb: n === 1 ? "FFFFFFFF" : "FF1F2937" } };
+          c.alignment = { vertical: "middle", wrapText: c.col === 6 };
+          c.border = { top: { style: "thin", color: { argb: "FFD1D5DB" } }, left: { style: "thin", color: { argb: "FFD1D5DB" } }, bottom: { style: "thin", color: { argb: "FFD1D5DB" } }, right: { style: "thin", color: { argb: "FFD1D5DB" } } };
+          if (n === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF26F21" } };
+        });
+      });
+      ws.getRow(1).height = 22;
+      ws.views = [{ state: "frozen", ySplit: 1 }];
+      ws.autoFilter = { from: "A1", to: "K1" };
+      return wb.xlsx.writeBuffer();
+    }).then(function (buf) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      a.download = "kashi_tamil_sangamam_5.0_members_" + dayKey(new Date()) + ".xlsx"; a.click(); URL.revokeObjectURL(a.href);
+    }).catch(function (err) { alert("Download failed: " + err.message); })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
   });
 
   // resume session in the same browser tab

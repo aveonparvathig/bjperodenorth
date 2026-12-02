@@ -450,16 +450,22 @@
       loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", function () { return window.JSZip; })
     ]);
   }
-  // ExcelJS writes a theme that maps Tamil text to the "Latha" font, which Windows 11 no longer has (Tamil then shows as boxes).
-  // Point it at Nirmala UI, which every Windows PC has.
+  // Make every font in the file one common Unicode font. ExcelJS ships a theme that maps Tamil to "Latha" (missing on Windows 11),
+  // and theme-linked fonts ignore the cell font, so rewrite the theme and unlink the fonts too.
+  var UNICODE_FONT = "Arial Unicode MS";
   function fixTamilTheme(buf) {
     return JSZip.loadAsync(buf).then(function (zip) {
-      var f = zip.file("xl/theme/theme1.xml");
-      if (!f) return buf;
-      return f.async("string").then(function (xml) {
-        zip.file("xl/theme/theme1.xml", xml.replace(/(script="Taml" typeface=")[^"]*(")/g, "$1Nirmala UI$2"));
-        return zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
-      });
+      var jobs = [];
+      var th = zip.file("xl/theme/theme1.xml"), st = zip.file("xl/styles.xml");
+      if (th) jobs.push(th.async("string").then(function (xml) {
+        zip.file("xl/theme/theme1.xml", xml
+          .replace(/(script="Taml" typeface=")[^"]*(")/g, "$1" + UNICODE_FONT + "$2")
+          .replace(/(<a:(?:major|minor)Font>\s*<a:latin typeface=")[^"]*(")/g, "$1" + UNICODE_FONT + "$2"));
+      }));
+      if (st) jobs.push(st.async("string").then(function (xml) {
+        zip.file("xl/styles.xml", xml.replace(/<scheme val="[^"]*"\/>/g, "").replace(/(<name val=")[^"]*(")/g, "$1" + UNICODE_FONT + "$2"));
+      }));
+      return Promise.all(jobs).then(function () { return zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" }); });
     });
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -471,7 +477,7 @@
     var btn = $("csv"), label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
     loadExcelJS().then(function () {
       var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Members");
-      var FONT = "Nirmala UI";   // has Tamil glyphs, so Tamil text shows correctly in Excel
+      var FONT = "Arial Unicode MS";   // one common Unicode font for every cell (covers Tamil + English)
       ws.columns = [
         { header: "S.No", key: "n", width: 7 }, { header: "Saved At", key: "t", width: 18 }, { header: "Name", key: "name", width: 28 },
         { header: "Age", key: "age", width: 7 }, { header: "Gender", key: "gender", width: 10 }, { header: "Address", key: "address", width: 42 },
